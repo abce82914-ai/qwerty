@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Face Recognition System</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--gray-800);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            /* -webkit-background-clip: text; */
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--gray-600);
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .video-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            background: var(--gray-100);
+            margin-bottom: 20px;
+        }
+
+        video, canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .controls-section {
+            background: var(--gray-100);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .controls-section h3 {
+            color: var(--gray-800);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .camera-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        select, input[type="text"] {
+            padding: 12px 15px;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: var(--white);
+            width: 100%;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .availability {
+            font-size: 14px;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .available {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .taken {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #0da271;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .status-card, .database-card {
+            background: var(--gray-100);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .status-card h3, .database-card h3 {
+            color: var(--gray-800);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #message {
+            min-height: 80px;
+            padding: 15px;
+            background: var(--white);
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-y: auto;
+        }
+
+        .message-success {
+            color: var(--success);
+            border-left-color: var(--success);
+        }
+
+        .message-error {
+            color: var(--danger);
+            border-left-color: var(--danger);
+        }
+
+        .message-warning {
+            color: var(--warning);
+            border-left-color: var(--warning);
+        }
+
+        .database-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--gray-200);
+        }
+
+        .info-item .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .info-item .label {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            margin-top: 5px;
+        }
+
+        /* Bottom Section */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .bottom-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .users-card, .shortcuts-card {
+            background: var(--gray-100);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .users-card h3, .shortcuts-card h3 {
+            color: var(--gray-800);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .users-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--white);
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: var(--white);
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .key {
+            background: var(--gray-200);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Face Recognition System</h1>
+            <p>Register and recognize faces in real-time with high accuracy</p>
+        </div>
+
+        <!-- Main Content: Video + Controls + Info -->
+        <div class="main-content">
+            <!-- Left: Video -->
+            <div class="video-section">
+                <div class="video-container">
+                    <video id="video" autoplay muted playsinline></video>
+                    <canvas id="overlay"></canvas>
+                </div>
+            </div>
+
+            <!-- Right: Controls and Info -->
+            <div class="info-section">
+                <div class="controls-section">
+                    <h3>🎯 Controls</h3>
+                    
+                    <div class="control-group">
+                        <label><strong>Camera Selection:</strong></label>
+                        <div class="camera-selection">
+                            <select id="cameraSelect">
+                                <option value="">Select Camera...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label><strong>Username:</strong></label>
+                        <input type="text" id="nameInput" placeholder="Enter unique username" />
+                        <div id="usernameAvailability" class="availability"></div>
+                    </div>
+
+                    <div class="buttons-grid">
+                        <button id="registerBtn" class="btn btn-success">
+                            <span>👤</span> Register Face
+                        </button>
+                        <button id="recognizeBtn" class="btn btn-primary">
+                            <span>🔍</span> Start Recognition
+                        </button>
+                        <button id="stopCameraBtn" class="btn btn-danger">
+                            <span>⏹️</span> Stop Camera
+                        </button>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <h3>📊 System Status</h3>
+                    <div id="message">System ready. Select camera and click Register or Recognize to start.</div>
+                </div>
+
+                <div class="database-card">
+                    <h3>🗃️ Database Info</h3>
+                    <div class="database-info">
+                        <div class="info-item">
+                            <div class="value" id="totalPeople">0</div>
+                            <div class="label">People Registered</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="value" id="totalEmbeddings">0</div>
+                            <div class="label">Total Embeddings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Users List and Shortcuts -->
+        <div class="bottom-section">
+            <div class="users-card">
+                <h3>👥 Registered Users</h3>
+                <div class="users-list" id="registeredUsersList">
+                    No users registered yet.
+                </div>
+            </div>
+
+            <div class="shortcuts-card">
+                <h3>⌨️ Keyboard Shortcuts</h3>
+                <div class="shortcut-item">
+                    <span>Start/Stop Recognition</span>
+                    <span class="key">Space</span>
+                </div>
+                <div class="shortcut-item">
+                    <span>Stop Camera</span>
+                    <span class="key">Q</span>
+                </div>
+                <div class="shortcut-item">
+                    <span>Register Face</span>
+                    <span class="key">R</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class FaceRecognitionApp {
+            constructor() {
+                this.video = document.getElementById('video');
+                this.canvas = document.getElementById('overlay');
+                this.ctx = this.canvas.getContext('2d');
+                this.nameInput = document.getElementById('nameInput');
+                this.cameraSelect = document.getElementById('cameraSelect');
+                this.messageDiv = document.getElementById('message');
+                this.totalPeople = document.getElementById('totalPeople');
+                this.totalEmbeddings = document.getElementById('totalEmbeddings');
+                this.registeredUsersList = document.getElementById('registeredUsersList');
+                this.usernameAvailability = document.getElementById('usernameAvailability');
+                
+                this.stream = null;
+                this.isRecognizing = false;
+                this.recognitionInterval = null;
+                this.isCameraActive = false;
+                this.usernameAvailable = false;
+                this.cameras = [];
+                
+                this.initializeEventListeners();
+                this.loadCameraDevices();
+                this.loadDatabaseInfo();
+                
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => this.handleKeyboardShortcuts(e));
+                
+                // Auto-check username availability
+                this.nameInput.addEventListener('input', () => this.checkUsername());
+            }
+
+            initializeEventListeners() {
+                document.getElementById('registerBtn').addEventListener('click', () => this.registerFace());
+                document.getElementById('recognizeBtn').addEventListener('click', () => this.toggleRecognition());
+                document.getElementById('stopCameraBtn').addEventListener('click', () => this.stopCamera());
+                this.cameraSelect.addEventListener('change', () => this.onCameraChange());
+            }
+
+            async loadCameraDevices() {
+                try {
+                    // First, get permission to access cameras
+                    const tempStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    tempStream.getTracks().forEach(track => track.stop());
+                    
+                    // Now enumerate devices
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                    
+                    this.cameraSelect.innerHTML = '<option value="">Select Camera...</option>';
+                    videoDevices.forEach(device => {
+                        const option = document.createElement('option');
+                        option.value = device.deviceId;
+                        option.text = device.label || `Camera ${videoDevices.indexOf(device) + 1}`;
+                        this.cameraSelect.appendChild(option);
+                    });
+                    
+                    this.cameras = videoDevices;
+                    this.updateMessage('Cameras loaded. Please select a camera to start.', 'success');
+                    
+                } catch (error) {
+                    this.updateMessage('Error accessing cameras: ' + error.message, 'error');
+                }
+            }
+
+            async onCameraChange() {
+                if (this.stream) {
+                    this.stopCamera();
+                }
+                
+                const selectedCamera = this.cameraSelect.value;
+                if (selectedCamera) {
+                    await this.startCamera(selectedCamera);
+                }
+            }
+
+            async startCamera(deviceId = null) {
+                if (this.isCameraActive) {
+                    this.stopCamera();
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+
+                try {
+                    this.updateMessage('Starting camera...', 'warning');
+                    
+                    const constraints = {
+                        video: {
+                            deviceId: deviceId ? { exact: deviceId } : undefined,
+                            width: { ideal: 640 },
+                            height: { ideal: 480 }
+                        }
+                    };
+
+                    this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    this.video.srcObject = this.stream;
+
+                    await new Promise((resolve) => {
+                        this.video.onloadedmetadata = () => {
+                            this.video.play().then(resolve);
+                        };
+                    });
+
+                    this.canvas.width = this.video.videoWidth;
+                    this.canvas.height = this.video.videoHeight;
+
+                    this.isCameraActive = true;
+                    this.updateMessage('Camera started successfully.', 'success');
+
+                } catch (error) {
+                    this.updateMessage('Error starting camera: ' + error.message, 'error');
+                }
+            }
+
+            stopCamera() {
+                if (this.recognitionInterval) {
+                    clearInterval(this.recognitionInterval);
+                    this.recognitionInterval = null;
+                    this.isRecognizing = false;
+                }
+
+                if (this.stream) {
+                    this.stream.getTracks().forEach(track => track.stop());
+                    this.stream = null;
+                }
+
+                this.video.srcObject = null;
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.isCameraActive = false;
+                this.updateMessage('Camera stopped', 'warning');
+            }
+
+            async checkUsername() {
+                const name = this.nameInput.value.trim();
+                if (!name) {
+                    this.usernameAvailability.textContent = '';
+                    this.usernameAvailability.className = 'availability';
+                    this.usernameAvailable = false;
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/check_username', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.usernameAvailable = result.available;
+                        this.usernameAvailability.textContent = result.message;
+                        this.usernameAvailability.className = `availability ${result.available ? 'available' : 'taken'}`;
+                    }
+                } catch (error) {
+                    console.error('Error checking username:', error);
+                }
+            }
+
+            async registerFace() {
+                const name = this.nameInput.value.trim();
+                if (!name) {
+                    this.updateMessage('Please enter a username', 'warning');
+                    return;
+                }
+
+                if (!this.usernameAvailable) {
+                    this.updateMessage('Username is not available. Please choose a different name.', 'error');
+                    return;
+                }
+
+                if (!this.cameraSelect.value) {
+                    this.updateMessage('Please select a camera first', 'warning');
+                    return;
+                }
+
+                // Start camera if not already active
+                if (!this.isCameraActive) {
+                    await this.startCamera(this.cameraSelect.value);
+                    // Wait a moment for camera to stabilize
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+
+                this.updateMessage('Capturing image and registering face...', 'warning');
+                
+                try {
+                    const imageData = this.captureFrame();
+                    const response = await fetch('/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, image: imageData })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.updateMessage(result.message, 'success');
+                        this.nameInput.value = '';
+                        this.usernameAvailability.textContent = '';
+                        this.usernameAvailability.className = 'availability';
+                        this.usernameAvailable = false;
+                        this.loadDatabaseInfo();
+                        // Auto-stop camera after successful registration
+                        setTimeout(() => this.stopCamera(), 2000);
+                    } else {
+                        this.updateMessage(result.message, 'error');
+                    }
+                } catch (error) {
+                    this.updateMessage('Registration failed: ' + error.message, 'error');
+                }
+            }
+
+            toggleRecognition() {
+                if (this.isRecognizing) {
+                    this.stopRecognition();
+                } else {
+                    this.startRecognition();
+                }
+            }
+
+            async startRecognition() {
+                if (!this.cameraSelect.value) {
+                    this.updateMessage('Please select a camera first', 'warning');
+                    return;
+                }
+
+                // Start camera if not already active
+                if (!this.isCameraActive) {
+                    await this.startCamera(this.cameraSelect.value);
+                }
+
+                this.isRecognizing = true;
+                this.recognitionInterval = setInterval(() => this.recognizeFaces(), 1000);
+                this.updateMessage('Face recognition started...', 'warning');
+            }
+
+            stopRecognition() {
+                this.isRecognizing = false;
+                if (this.recognitionInterval) {
+                    clearInterval(this.recognitionInterval);
+                    this.recognitionInterval = null;
+                }
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.updateMessage('Face recognition stopped', 'warning');
+            }
+
+            async recognizeFaces() {
+                try {
+                    const imageData = this.captureFrame();
+                    const response = await fetch('/recognize', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ image: imageData })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.drawRecognitions(result.faces);
+                        this.updateRecognitionStatus(result.faces);
+                    }
+                } catch (error) {
+                    console.error('Recognition error:', error);
+                }
+            }
+
+            captureFrame() {
+                this.ctx.drawImage(this.video, 0, 0, this.canvas.width, this.canvas.height);
+                return this.canvas.toDataURL('image/jpeg', 0.8);
+            }
+
+            drawRecognitions(faces) {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                faces.forEach(face => {
+                    const [x, y, w, h] = face.box;
+                    const isUnknown = face.name === 'Unknown';
+                    
+                    // Draw bounding box
+                    this.ctx.strokeStyle = isUnknown ? '#ef4444' : '#10b981';
+                    this.ctx.lineWidth = 3;
+                    this.ctx.strokeRect(x, y, w, h);
+                    
+                    // Draw background for text
+                    this.ctx.fillStyle = isUnknown ? '#ef4444' : '#10b981';
+                    const text = isUnknown ? 'Unknown' : `${face.name} (${face.confidence}%)`;
+                    const textWidth = this.ctx.measureText(text).width;
+                    
+                    this.ctx.fillRect(x, y - 25, textWidth + 10, 25);
+                    
+                    // Draw text
+                    this.ctx.fillStyle = '#ffffff';
+                    this.ctx.font = '14px Arial';
+                    this.ctx.fillText(text, x + 5, y - 8);
+                });
+            }
+
+            updateRecognitionStatus(faces) {
+                if (faces.length === 0) {
+                    this.updateMessage('No faces detected', 'warning');
+                } else {
+                    const recognized = faces.filter(f => f.name !== 'Unknown');
+                    const unknown = faces.filter(f => f.name === 'Unknown');
+                    
+                    let message = '';
+                    if (recognized.length > 0) {
+                        message += `Recognized: ${recognized.map(f => `${f.name} (${f.confidence}%)`).join(', ')}. `;
+                    }
+                    if (unknown.length > 0) {
+                        message += `Unknown faces: ${unknown.length}.`;
+                    }
+                    
+                    this.updateMessage(message || 'Processing...', 'success');
+                }
+            }
+
+            updateMessage(message, type = 'info') {
+                this.messageDiv.textContent = message;
+                this.messageDiv.className = '';
+                
+                switch (type) {
+                    case 'success':
+                        this.messageDiv.classList.add('message-success');
+                        break;
+                    case 'error':
+                        this.messageDiv.classList.add('message-error');
+                        break;
+                    case 'warning':
+                        this.messageDiv.classList.add('message-warning');
+                        break;
+                }
+            }
+
+            async loadDatabaseInfo() {
+                try {
+                    const response = await fetch('/database_info');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.totalPeople.textContent = result.total_people;
+                        this.totalEmbeddings.textContent = result.total_embeddings;
+                        
+                        if (result.people.length > 0) {
+                            this.registeredUsersList.innerHTML = result.people.map(name => 
+                                `<div class="user-item">
+                                    <span class="user-name">${name}</span>
+                                    <button class="delete-btn" onclick="app.deleteUser('${name}')">Delete</button>
+                                </div>`
+                            ).join('');
+                        } else {
+                            this.registeredUsersList.textContent = 'No users registered yet.';
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading database info:', error);
+                }
+            }
+
+            async deleteUser(name) {
+                if (!confirm(`Are you sure you want to delete user "${name}" and all their data?`)) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/delete_user', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.updateMessage(result.message, 'success');
+                        this.loadDatabaseInfo();
+                    } else {
+                        this.updateMessage(result.message, 'error');
+                    }
+                } catch (error) {
+                    this.updateMessage('Error deleting user: ' + error.message, 'error');
+                }
+            }
+
+            handleKeyboardShortcuts(event) {
+                if (event.code === 'Space' && !event.target.matches('input, select')) {
+                    event.preventDefault();
+                    this.toggleRecognition();
+                } else if (event.code === 'KeyQ' && !event.target.matches('input, select')) {
+                    event.preventDefault();
+                    this.stopCamera();
+                } else if (event.code === 'KeyR' && !event.target.matches('input, select')) {
+                    event.preventDefault();
+                    this.registerFace();
+                }
+            }
+        }
+
+        // Initialize the application when the page loads
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new FaceRecognitionApp();
+        });
+    </script>
+</body>
+</html>
